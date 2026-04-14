@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water World Phú Quốc - Jetski Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="glass-nav">
+            <div class="logo">
+                <i class="fa-solid fa-water"></i> <span>Water World <span class="sync-badge">REAL-TIME</span></span>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn active" data-view="sales-view">
+                    <i class="fa-solid fa-chart-pie"></i> <span>Sales</span>
+                </button>
+                <button class="nav-btn" data-view="ops-view">
+                    <i class="fa-solid fa-stopwatch"></i> <span>Vận Hành</span>
+                </button>
+                <button class="nav-btn" data-view="reports-view">
+                    <i class="fa-solid fa-chart-line"></i> <span>Báo Cáo</span>
+                </button>
+                <button class="nav-btn" data-view="manage-view">
+                    <i class="fa-solid fa-gear"></i> <span>Quản Lý</span>
+                </button>
+            </div>
+            <div class="nav-right" style="margin-left: auto; display: flex; align-items: center; gap: 1.5rem;">
+                <div class="role-selector-container">
+                    <button class="role-btn active" id="btn-role-all" onclick="setRole('all')">Tất cả</button>
+                    <button class="role-btn" id="btn-role-sales" onclick="setRole('sales')">Sales</button>
+                    <button class="role-btn" id="btn-role-ops" onclick="setRole('ops')">Vân Hành</button>
+                </div>
+                <div class="connection-status">
+                    <div class="status-dot online"></div>
+                    <span style="font-size: 0.8rem; opacity: 0.8; font-weight: 500;">Cloud Syncing</span>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div id="global-filter-container" class="glass-card global-filter">
+                <div class="filter-group">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <label for="global-location-filter">Lọc theo khu vực:</label>
+                    <select id="global-location-filter"><option value="all">Tất cả các điểm</option></select>
+                </div>
+            </div>
+
+            <!-- 1. SALES VIEW -->
+            <section id="sales-view" class="view-section active">
+                <header class="section-header">
+                    <h1>Tổng Quan Kinh Doanh</h1>
+                    <p style="color: var(--status-available);"><i class="fa-solid fa-wifi"></i> Online Sync (Tự động đồng bộ lên mạng)</p>
+                </header>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+                    <div class="stat-card glass-card">
+                        <div class="stat-info">
+                            <h3>Tổng (H.Động)</h3><h2 id="sales-total">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card available-theme">
+                        <div class="stat-info">
+                            <h3 style="color: var(--status-available);">Trống (Sẵn sàng)</h3><h2 id="sales-available">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card booked-theme">
+                        <div class="stat-info">
+                            <h3 style="color: var(--status-booked);">Đã Chốt (Chờ đi)</h3><h2 id="sales-booked">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card in-use-theme">
+                        <div class="stat-info">
+                            <h3 style="color: var(--status-inuse);">Đang Chạy</h3><h2 id="sales-inuse">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2-col" style="margin-top: 1.5rem;">
+                    <div class="flex-col">
+                        <!-- AVAILABLE & BOOKED PILLS -->
+                        <div class="sales-list-container glass-card list-col">
+                            <h2><i class="fa-solid fa-bolt text-accent"></i> Điều Phối & Giữ Xe Nhanh</h2>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Click vào xe trống màu xanh để KHÓA GIỮ (Tránh Sale khác bán trùng).</p>
+                            
+                            <div id="sales-reservations-list">
+                                <!-- Rendered active reservations -->
+                            </div>
+
+                            <div id="sales-available-list" style="margin-top: 1.5rem;">
+                                <!-- Rendered by JS grouped by location -->
+                            </div>
+                        </div>
+
+                        <!-- ADVANCE BOOKING FORM -->
+                        <div class="glass-card">
+                            <h2><i class="fa-solid fa-calendar-plus text-accent"></i> Đặt Lịch Trong Ngày (Giữ chỗ trước)</h2>
+                            <form id="add-booking-form" class="add-form" style="margin-top: 1rem; border-top: 1px solid var(--glass-border); padding-top: 1rem;">
+                                <div class="input-row" style="margin-top: 0; margin-bottom: 0.5rem;">
+                                    <div class="input-group" style="margin-bottom: 0;">
+                                        <label>Tên Khách</label><input type="text" id="booking-name" placeholder="VD: Anh Minh" required>
+                                    </div>
+                                    <div class="input-group" style="margin-bottom: 0;">
+                                        <label>Thời Gian</label><input type="time" id="booking-time" required>
+                                    </div>
+                                </div>
+                                <div class="input-row" style="margin-top: 0; margin-bottom: 1rem;">
+                                    <div class="input-group" style="margin-bottom: 0;">
+                                        <label>Gói (Phút)</label>
+                                        <select id="booking-duration">
+                                            <option value="15">15 Phút</option><option value="30">30 Phút</option><option value="60">60 Phút</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group" style="margin-bottom: 0;">
+                                        <label>Khu Vực</label><select id="booking-location" required></select>
+                                    </div>
+                                </div>
+                                <div class="input-group" style="margin-bottom: 1rem; margin-top: 0;">
+                                    <label>Ghi Chú (Đặc điểm khách, có Flycam không...)</label>
+                                    <input type="text" id="booking-note" placeholder="VD: Khách mặc áo đỏ, chốt quay Flycam...">
+                                </div>
+                                <button type="submit" class="primary-btn" style="width: 100%;"><i class="fa-solid fa-bookmark"></i> Lưu Lịch Hẹn</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="glass-card list-col timeline-scrollable">
+                        <h2><i class="fa-solid fa-clock-rotate-left text-accent"></i> Timeline Đặt Lịch Hôm Nay</h2>
+                        <div id="sales-timeline" class="timeline-container" style="margin-top: 2rem; margin-left: 3rem;">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. OPERATIONS VIEW -->
+            <section id="ops-view" class="view-section">
+                <header class="section-header">
+                    <h1>Điều Hành Biển</h1>
+                    <p>Khởi động và theo dõi thời gian chạy của Jetski. Dữ liệu nhảy Realtime với Sale.</p>
+                </header>
+
+                <div class="ops-stats-panel glass-card">
+                    <h2 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-muted);">Trạng Thái Thực Tế: <span id="ops-loc-name" style="color: var(--text-main);">Tất cả các điểm</span></h2>
+                    <div class="stats-grid compact-stats" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">
+                        <div class="stat-card"><div class="stat-info"><h3>Đang Chạy</h3><h2 id="ops-stat-inuse" style="color: var(--status-inuse);">0</h2></div></div>
+                        <div class="stat-card"><div class="stat-info"><h3>Đã Chốt Giữ</h3><h2 id="ops-stat-booked" style="color: var(--status-booked);">0</h2></div></div>
+                        <div class="stat-card"><div class="stat-info"><h3>Trống</h3><h2 id="ops-stat-available" style="color: var(--status-available);">0</h2></div></div>
+                        <div class="stat-card"><div class="stat-info"><h3 style="color: var(--status-overdue);">Quá Giờ</h3><h2 id="ops-stat-overdue" style="color: var(--status-overdue);">0</h2></div></div>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="margin-top: 1.5rem;" id="ops-booking-panel">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 1rem;"><i class="fa-solid fa-clipboard-user text-accent"></i> Khách Đặt Trước Đang Chờ</h2>
+                    <div class="pills-container" id="ops-booking-list"></div>
+                </div>
+
+                <div class="status-legend glass-card" style="margin-top: 1.5rem;">
+                    <span class="legend-item"><div class="dot available"></div> Trống</span>
+                    <span class="legend-item"><div class="dot booked"></div> Đã chốt chờ khách</span>
+                    <span class="legend-item"><div class="dot in-use"></div> Đang chạy</span>
+                    <span class="legend-item"><div class="dot overdue"></div> Quá giờ</span>
+                </div>
+
+                <div id="ops-grid-container"></div>
+            </section>
+
+            <!-- 3. REPORTS VIEW -->
+            <section id="reports-view" class="view-section">
+                <header class="section-header">
+                    <h1>Báo Cáo Hoạt Động</h1>
+                    <p>Thống kê hiệu suất, lượt chạy, tổng thời gian khai thác</p>
+                </header>
+                <div class="report-controls glass-card">
+                    <div class="input-group">
+                        <label>Loại Báo Cáo</label>
+                        <select id="report-type">
+                            <option value="daily">Báo Cáo Ngày</option>
+                            <option value="monthly">Báo Cáo Tháng</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="flex: 2;">
+                        <label id="report-date-label">Chọn Ngày</label>
+                        <input type="date" id="report-date">
+                        <input type="month" id="report-month" style="display: none;">
+                    </div>
+                    <div class="input-group" style="align-items: flex-start; justify-content: flex-end;">
+                        <button class="primary-btn" onclick="generateReport()" style="margin-top: 1.5rem;"><i class="fa-solid fa-search"></i> Xem</button>
+                    </div>
+                </div>
+                <div class="stats-grid" id="report-summary-cards" style="margin-top: 1.5rem;">
+                    <div class="stat-card glass-card">
+                        <div class="stat-info"><h3>Tổng Lượt Chạy</h3><h2 id="report-total-sessions" class="text-accent">0</h2></div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-info"><h3>Tổng Thời Gian (Phút)</h3><h2 id="report-total-minutes" style="color: var(--status-available);">0</h2></div>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top: 1.5rem; overflow-x: auto;">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Khu Vực</th><th>Tên Jetski</th><th>Tổng Lượt</th><th>Lượt 15P</th><th>Lượt 30P</th><th>Khác</th><th>Tổng TG (Phút)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-table-body"></tbody>
+                    </table>
+                </div>
+                <div class="glass-card" id="daily-history-container" style="margin-top: 1.5rem; display: none;">
+                    <h2>Chi tiết các lượt chạy trong ngày</h2>
+                    <table class="report-table" style="margin-top: 1rem;">
+                        <thead><tr><th>Thời Gian</th><th>Jetski</th><th>Khu Vực</th><th>Gói (Phút)</th></tr></thead>
+                        <tbody id="history-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 4. MANAGEMENT VIEW -->
+            <section id="manage-view" class="view-section">
+                <!-- Manage elements -->
+                <header class="section-header">
+                    <h1>Quản Lý Hệ Thống</h1>
+                    <p>Thiết lập địa điểm, chia điểm và quản lý hỏng hóc thiết bị</p>
+                </header>
+                <div class="manage-container grid-2-col" style="margin-bottom: 2rem;">
+                    <div class="glass-card flex-col" style="height: fit-content;">
+                        <h2><i class="fa-solid fa-map-location-dot"></i> Thiết Lập Điểm / Khu Vực</h2>
+                        <form id="add-loc-form" class="add-form">
+                            <div class="input-group">
+                                <label for="loc-name">Tên Điểm</label><input type="text" id="loc-name" required>
+                            </div>
+                            <button type="submit" class="primary-btn"><i class="fa-solid fa-plus"></i> Tạo Khu Vực Mới</button>
+                        </form>
+                    </div>
+                    <div class="glass-card flex-col list-col">
+                        <h2>Danh Sách Các Điểm</h2>
+                        <ul class="manage-list" id="manage-loc-list" style="max-height: 250px;"></ul>
+                    </div>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--glass-border); margin: 2rem 0;">
+                <div class="manage-container grid-2-col">
+                    <div class="glass-card flex-col" style="height: fit-content;">
+                        <h2><i class="fa-solid fa-ship"></i> Thêm Jetski Của Hệ Thống</h2>
+                        <form id="add-jetski-form" class="add-form">
+                            <div class="input-group">
+                                <label for="jetski-name">Tên Jetski</label><input type="text" id="jetski-name" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="jetski-location">Phân Công</label><select id="jetski-location" required></select>
+                            </div>
+                            <button type="submit" class="primary-btn"><i class="fa-solid fa-plus"></i> Thêm Vào Đội</button>
+                        </form>
+                    </div>
+                    <div class="glass-card flex-col list-col">
+                        <h2>Danh Sách Thiết Bị Của Hệ Thống</h2>
+                        <div class="manage-list-header"><span>Tên / Trạng Thái</span><span>Khu Vực / Xóa</span></div>
+                        <ul class="manage-list" id="manage-list"></ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <audio id="alarm-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
