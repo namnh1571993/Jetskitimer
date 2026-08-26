@@ -24,3 +24,4 @@
 - **Backend:** Firebase Realtime Database.
 - **Biến môi trường:** Cấu hình trực tiếp trong `app.js`.
 - Khi ket thuc mot xe hay hien chu tuyet voi trong 2s
+Khi kết thúc hãy liet ke xem hôm nay đã chạy được bao nhiêu chuyến
