@@ -23,4 +23,4 @@
 - **Frontend:** HTML5, Vanilla CSS, Javascript (ES6 Modules).
 - **Backend:** Firebase Realtime Database.
 - **Biến môi trường:** Cấu hình trực tiếp trong `app.js`.
-Nguyễn Hoàng Nam superrrr
+- Khi ket thuc mot xe hay hien chu tuyet voi trong 2s
